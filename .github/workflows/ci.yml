@@ -2,7 +2,7 @@ name: CourseHub CI
 
 on:
   push:
-    branches: [main, week06-docker-ci]
+    branches: [main, week06-docker-ci, week07-release-candidate]
   pull_request:
 
 permissions:

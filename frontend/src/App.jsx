@@ -27,9 +27,15 @@ export default function App() {
       setLoading(true);
       setError("");
       try {
+        const params = new URLSearchParams();
+        if (onlyAvailable) params.set("available_only", "true");
+        if (selectedCourseCode) params.set("course_code", selectedCourseCode);
+        const suffix = params.toString();
+        const sectionsPath = suffix ? `/sections?${suffix}` : "/sections";
+
         const [courseData, sectionData, enrollmentData] = await Promise.all([
           api("/courses", options),
-          api("/sections", options),
+          api(sectionsPath, options),
           api(`/students/${encodeURIComponent(studentId)}/enrollments`, options),
         ]);
 
@@ -51,7 +57,7 @@ export default function App() {
 
     loadData();
     return () => controller.abort();
-  }, [studentId, refresh]);
+  }, [studentId, refresh, onlyAvailable, selectedCourseCode]);
 
   function chooseStudent(event) {
     event.preventDefault();
@@ -113,18 +119,11 @@ export default function App() {
         (item) => item.class_section_id === section.class_id
       ),
     }))
-   .filter((row) => {
-      const matchSearch = `${row.class_id} ${row.course_code} ${row.course_name}`
+    .filter((row) =>
+      `${row.class_id} ${row.course_code} ${row.course_name}`
         .toLowerCase()
-        .includes(keyword);
-        
-      const matchAvailable = !onlyAvailable || row.remaining > 0;
-      
-      const matchCourse = selectedCourseCode === "" || row.course_code === selectedCourseCode;
-
-      // Trả về true nếu thỏa mãn TẤT CẢ các bộ lọc
-      return matchSearch && matchAvailable && matchCourse;
-    });
+        .includes(keyword)
+    );
 
   const disabled = loading || busy || Boolean(error);
 

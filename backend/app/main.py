@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from .database import engine
 from .schemas import EnrollmentCreate
+from .section_filters import filter_sections
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -98,22 +99,23 @@ def get_courses(
 
 @app.get("/sections")
 def list_sections(
+    course_code: str | None = None,
     available_only: bool = False,
 ) -> list[dict[str, object]]:
     sql = """
         SELECT class_id, course_code, capacity, enrolled, remaining
         FROM v_section_summary
+        ORDER BY class_id
     """
-    
-    if available_only:
-        sql += " WHERE remaining > 0"
-        
-    sql += " ORDER BY class_id"
-    
+
     with engine.connect() as connection:
         rows = connection.execute(text(sql)).mappings().all()
-        
-    return [dict(row) for row in rows]
+
+    return filter_sections(
+        [dict(row) for row in rows],
+        course_code=course_code,
+        available_only=available_only,
+    )
 
 @app.get("/students/{student_id}/enrollments")
 def list_student_enrollments(student_id: str) -> list[dict[str, object]]:
