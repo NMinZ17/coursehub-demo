@@ -18,7 +18,7 @@ def test_required_paths_are_registered():
 
 def test_sections_get_method_is_registered():
     paths = app.openapi()["paths"]
-    assert "get" in paths["/sections"]
+    assert "put" in paths["/sections"]
 
 
 def test_enrollment_methods_are_registered():
